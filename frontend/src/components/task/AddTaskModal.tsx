@@ -22,11 +22,11 @@ export default function AddTaskModal() {
   const queryParams = new URLSearchParams(location.search); // nos da un query String
   const modalTask = queryParams.get("newTask"); // revisa que ese query param exista
   const show = modalTask ? true : false;
-  console.log(modalTask);
+  // console.log(modalTask);
   /** Obtener projectId */
   const params = useParams(); 
   const projectId = params.projectId!
-  console.log(params);
+  // console.log(params);
    
   const initialValues : TaskFormData = {
     name: "",

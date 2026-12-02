@@ -11,8 +11,8 @@ export default function ProjectDetailsView () {
    const navigate = useNavigate();
    const params = useParams(); // hook useParams() para obtener los parametros de la URL
    const projectId = params.projectId!;
-         console.log(params)
-         console.log(projectId)
+         // console.log(params)
+         // console.log(projectId)
 
 
    /**
@@ -23,7 +23,7 @@ export default function ProjectDetailsView () {
     * retry: hace las consultas que se requieran, en false solo hace
     */      
    const { data, isLoading, isError } = useQuery({
-      queryKey: ["editProject", projectId],
+      queryKey: ["project", projectId],
       queryFn: () => getProjectByID(projectId),
       retry: false, /** */
    });      

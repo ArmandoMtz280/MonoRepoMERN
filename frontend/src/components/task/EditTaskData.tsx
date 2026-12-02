@@ -1,6 +1,7 @@
 import { getTaskById } from "@/api/TaskAPI";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
+import EditTaskModal from "./EditTaskModal";
 
 /**se encarga de la logica, solo hace la consulta y renderiza el modal */
 export default function EditTaskData() {
@@ -13,16 +14,14 @@ export default function EditTaskData() {
    const taskId = queryParams.get("editTask")!; // extare el valor de ese param
          console.log(taskId)
 
-   const { data } = useQuery({
+   const { data, isError } = useQuery({
        queryKey: ["task", taskId],
        queryFn: () => getTaskById({projectId, taskId}),
-       
+       enabled: !!taskId
 
    }) ;
    
-   console.log(data)
+   if(isError) return <Navigate to={"/404"} />
 
-   return(
-      <div>Edit task data</div>
-   );
+   if(data) return <EditTaskModal data={data} taskId={taskId}/>
 };
