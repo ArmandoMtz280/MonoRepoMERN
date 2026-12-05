@@ -37,6 +37,7 @@ export default function EditTaskModal({data, taskId} : EditTaskModalProps) {
         },
         onSuccess: (data) => {
            queryClient.invalidateQueries({queryKey: ["editProject", projectId]}) // invalida queries
+           queryClient.invalidateQueries({queryKey: ["task", taskId]}) // invalida queries
            toast.success(data) // muestar el toast con el success
            reset() // reseta el formulario
            navigate(location.pathname, {replace: true})

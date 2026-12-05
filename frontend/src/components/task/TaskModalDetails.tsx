@@ -1,11 +1,12 @@
 import { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { getTaskById } from '@/api/TaskAPI';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getTaskById, updateStatus } from '@/api/TaskAPI';
 import { toast } from 'react-toastify';
 import { formateDate } from '@/utils/utils';
 import { statusTranslations } from '@/locales/es';
+import type { TaskStatus } from '@/types';
 
 
 export default function TaskModalDetails() {
@@ -24,14 +25,36 @@ export default function TaskModalDetails() {
         queryKey: ["task", taskId],
         queryFn: () => getTaskById({projectId, taskId}),
         enabled: !!taskId
-    })
+    });
+
+    const queryClient = useQueryClient()
+
+    const { mutate } = useMutation({
+        mutationFn: updateStatus,
+        onError: (error) => {
+           toast.error(error.message)
+        },
+        onSuccess: (data) => {
+           toast.success(data)
+           queryClient.invalidateQueries({queryKey: ["project", projectId]})
+           queryClient.invalidateQueries({queryKey: ["task", taskId]})
+        }
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const status = e.target.value as TaskStatus;
+        const data = { projectId, taskId, status}
+
+        console.log(data)
+        mutate(data)
+    }
 
     if(isError){
         toast.error(error.message, { toastId: "error" });
         return <Navigate to={`/projects/${projectId}`}/>
     }
 
-    console.log(data);
+    // console.log(data);
   
     if(data) return (
         <>
@@ -71,7 +94,7 @@ export default function TaskModalDetails() {
                                     <p className='text-lg text-slate-500 mb-2'>Descripción: {data.description}</p>
                                     <div className='my-5 space-y-3'>
                                         <label className='font-bold'>Estado Actual: </label>
-                                        <select className='w-full p-3 bg-white border border-gray-300' defaultValue={data.status}>
+                                        <select onChange={handleChange} className='w-full p-3 bg-white border border-gray-300' defaultValue={data.status}>
                                             {
                                               Object.entries(statusTranslations).map(([key, value]) => (
                                                  <option key={key} value={key}>{value}</option>
