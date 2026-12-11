@@ -7,6 +7,7 @@ import { corsConfig } from "./config/cors";
 import dns from "node:dns"
 import { connectDB } from "./config/db";
 import  projectRoutes from "./routes/projectRoutes";
+import  authRoutes from "./routes/authRoutes";
 import morgan from "morgan";
  
 
@@ -23,6 +24,7 @@ const app = express(); // server
       app.use(express.json()) // habilita lectura de json
 
 // Routes
+      app.use("/api/auth", authRoutes);
       app.use("/api/projects", projectRoutes);
 
 export default app;
