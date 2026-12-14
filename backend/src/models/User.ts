@@ -7,7 +7,7 @@ export interface IUser extends Document {
     confirmed: boolean
 }
 
-const userSchema: Schema = new Schema({ //MONGOOSE
+export const userSchema: Schema = new Schema({ //MONGOOSE
     email: {
         type: String,
         required: true,
@@ -29,3 +29,4 @@ const userSchema: Schema = new Schema({ //MONGOOSE
 });
 
 const User = mongoose.model<IUser>("User", userSchema)
+export default User;
