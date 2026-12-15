@@ -3,11 +3,12 @@ import User from "../models/User"
 import { hashPassword } from "../routes/utils/auth";
 import Token from "../models/Token";
 import { generateToken } from "../routes/utils/token";
-import { transporter } from "../config/nodemailer";
+import { AuthEmail } from "../emails/AuthEmail";
 
 
 export class AuthController{
     
+   // Crear Cuenta
    static createAccount = async (req: Request, res: Response) => {
       try{
          const { password, email } = req.body
@@ -28,11 +29,10 @@ export class AuthController{
          token.user = user._id
          console.log(token.user)
          // enviar email
-         await transporter.sendMail({
-            from: "Private Person <from@example.com>",
-            to: "A Test User <to@example.com>",
-            subject: "Hello from Mailtrap",
-            text: "Esta es un email de prueba"
+         AuthEmail.sendConfirmationEmail({
+            email: user.email,
+            name: user.email,
+            token: token.token
          });
          
         
@@ -41,6 +41,28 @@ export class AuthController{
          res.send("Cuenta Creada, revisa tu email para cconfirmarlo")
       }catch(error){
          res.status(500).json({error: "Hubo un error"})
+      }
+   };
+
+   static confirmAccount  = async (req: Request, res: Response) => {
+      try{
+        const { token } = req.body; // se extrae token del request
+        const tokenExist = await Token.findOne({token}) // se busca id de token en BD
+        
+        
+        if(!tokenExist){
+            const error = new Error("Token no valido") // Lanza error si no existe
+            return res.status(401).json({error: error.message})
+        }
+
+        const user = await User.findById(tokenExist.user) // busca el usuario con el token si es encontrado
+              user.confirmed = true; // Se cambia el la propiedad confirmed a true en el USER
+
+        await Promise.allSettled([user.save(), tokenExist.deleteOne()])  
+        res.send("Cuenta confirmada correctamente")    
+
+      }catch(error){
+          res.status(500).json({error: "Hubo un error"})
       }
    }
 
