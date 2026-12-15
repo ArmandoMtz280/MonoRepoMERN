@@ -4,6 +4,7 @@ import { AuthController } from "../controllers/AuthController";
 import { handleInputErrors } from "../middleware/validation";
 
 const router = Router(); // Router para Autenticacion
+
       router.post("/create-account",
         body("name")
             .notEmpty().withMessage("El nombre no puede ir vacio"),
@@ -21,6 +22,14 @@ const router = Router(); // Router para Autenticacion
             .isEmail().withMessage("E-mail no valido"),
         handleInputErrors,    
         AuthController.createAccount
-      )
+      );
+      
+      router.post("/confirm-account", // Confirmacion de cuenta
+        body("token")
+            .notEmpty().withMessage("El Token es obligatorio, no puede ir vacio"),
+            handleInputErrors,
+            AuthController.confirmAccount,
+      );
+
 
 export default router;
