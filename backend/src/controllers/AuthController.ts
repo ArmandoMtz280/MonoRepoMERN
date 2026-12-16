@@ -44,6 +44,7 @@ export class AuthController{
       }
    };
 
+   // Confirmacion de cuentas
    static confirmAccount  = async (req: Request, res: Response) => {
       try{
         const { token } = req.body; // se extrae token del request
@@ -63,6 +64,23 @@ export class AuthController{
 
       }catch(error){
           res.status(500).json({error: "Hubo un error"})
+      }
+   }
+
+   // Login 
+   static login = async (req: Request, res: Response) => {
+      try{
+         
+         const {email, password} = req.body;
+         const user = await User.findOne({email}); // busca usuario por email
+
+         if(!user){
+            const error = new Error("Usuario no encontrado")
+            return res.status(401).json({error: error.message})
+         }
+
+      }catch(error){
+         res.status(500).json({error: "Hubo un error"})
       }
    }
 
