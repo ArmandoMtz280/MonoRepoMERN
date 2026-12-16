@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import User from "../models/User"
-import { hashPassword } from "../routes/utils/auth";
+import { checkPassword, hashPassword } from "../routes/utils/auth";
 import Token from "../models/Token";
 import { generateToken } from "../routes/utils/token";
 import { AuthEmail } from "../emails/AuthEmail";
@@ -90,12 +90,20 @@ export class AuthController{
                email: user.email,
                name: user.name,
                token: token.token
-         });      
-
+            });
 
             const error = new Error("La cuanta no ha sido confirmada, hemos enviado un email de confirmacion")
             return res.status(401).json({error: error.message})
          }
+
+         // Revisar Password 
+         const isPasswordCorrect = await checkPassword(password, user.password);
+         if(!isPasswordCorrect){
+            const error = new Error("La cuanta no ha sido confirmada, hemos enviado un email de confirmacion")
+            return res.status(401).json({error: error.message})
+         }
+
+         res.send("Autenticado......")
 
          console.log(user)
 
