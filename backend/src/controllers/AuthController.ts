@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import User from "../models/User"
-import { hashPassword } from "../routes/utils/auth";
+import { checkPassword, hashPassword } from "../routes/utils/auth";
 import Token from "../models/Token";
 import { generateToken } from "../routes/utils/token";
 import { AuthEmail } from "../emails/AuthEmail";
@@ -44,6 +44,7 @@ export class AuthController{
       }
    };
 
+   // Confirmacion de cuentas
    static confirmAccount  = async (req: Request, res: Response) => {
       try{
         const { token } = req.body; // se extrae token del request
@@ -52,7 +53,7 @@ export class AuthController{
         
         if(!tokenExist){
             const error = new Error("Token no valido") // Lanza error si no existe
-            return res.status(401).json({error: error.message})
+            return res.status(404).json({error: error.message})
         }
 
         const user = await User.findById(tokenExist.user) // busca el usuario con el token si es encontrado
@@ -63,6 +64,51 @@ export class AuthController{
 
       }catch(error){
           res.status(500).json({error: "Hubo un error"})
+      }
+   }
+
+   // Login 
+   static login = async (req: Request, res: Response) => {
+      try{
+         
+         const {email, password} = req.body;
+         const user = await User.findOne({email}); // busca usuario por email
+
+         if(!user){
+            const error = new Error("Usuario no encontrado")
+            return res.status(404).json({error: error.message})
+         }
+
+         if(!user.confirmed){
+            // Se genera un token nuevo
+            const token = new Token(); 
+                  token.user = user._id;
+                  token.token = generateToken();
+                  await token.save();
+            // enviar email
+            AuthEmail.sendConfirmationEmail({
+               email: user.email,
+               name: user.name,
+               token: token.token
+            });
+
+            const error = new Error("La cuanta no ha sido confirmada, hemos enviado un email de confirmacion")
+            return res.status(401).json({error: error.message})
+         }
+
+         // Revisar Password 
+         const isPasswordCorrect = await checkPassword(password, user.password);
+         if(!isPasswordCorrect){
+            const error = new Error("La cuanta no ha sido confirmada, hemos enviado un email de confirmacion")
+            return res.status(401).json({error: error.message})
+         }
+
+         res.send("Autenticado......")
+
+         console.log(user)
+
+      }catch(error){
+         res.status(500).json({error: "Hubo un error"})
       }
    }
 
