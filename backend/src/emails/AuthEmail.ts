@@ -9,9 +9,9 @@ interface IEmail {
 export class AuthEmail {
     static sendConfirmationEmail = async (user : IEmail) => {
       const info = await transporter.sendMail({
-            from: "Private Person <from@example.com>",
-            to: "A Test User <to@example.com>",
-            subject: "Hello from Mailtrap",
+            from: "Uptask <from@example.com>",
+            to: user.email,
+            subject: "UpTask - Confirma tu cuenta",
             text: "Esta es un email de prueba",
             html: `<p>Hola: ${user.name}, has creado tu cuanta en UpTask, ya casi esta todo listo,
             solo debes confirmar tu cuenta</p>
