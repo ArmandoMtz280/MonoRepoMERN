@@ -10,6 +10,8 @@ export class AuthController{
     
    // Crear Cuenta
    static createAccount = async (req: Request, res: Response) => {
+
+      
       try{
          const { password, email } = req.body
 
@@ -31,14 +33,14 @@ export class AuthController{
          // enviar email
          AuthEmail.sendConfirmationEmail({
             email: user.email,
-            name: user.email,
+            name: user.name,
             token: token.token
          });
-         
+
         
          await Promise.allSettled([user.save(), token.save()])
 
-         res.send("Cuenta Creada, revisa tu email para cconfirmarlo")
+         res.send("Cuenta Creada, revisa tu email para confirmarlo")
       }catch(error){
          res.status(500).json({error: "Hubo un error"})
       }
@@ -70,7 +72,7 @@ export class AuthController{
    // Login 
    static login = async (req: Request, res: Response) => {
       try{
-         
+         console.log("hola")
          const {email, password} = req.body;
          const user = await User.findOne({email}); // busca usuario por email
 
@@ -110,6 +112,82 @@ export class AuthController{
       }catch(error){
          res.status(500).json({error: "Hubo un error"})
       }
-   }
+   }; 
+
+   // Reenvio de Token
+   static requestConfirmationCode = async (req: Request, res: Response) => {
+
+      
+      try{
+         const { email } = req.body
+
+         // Usuario Existe 
+         const user = await User.findOne({email})
+         if(!user){
+            const error = new Error("El usuario no esta registrado")
+            return res.status(404).json({error: error.message})
+         }
+         // Usuario confirmado
+         if(user.confirmed){
+            const error = new Error("El usuario ya esta confirmado")
+            return res.status(403).json({error: error.message})
+         }
+         
+         // Genera Token
+         const token = new Token();
+         token.token = generateToken();
+         token.user = user._id
+         console.log(token.user)
+         // enviar email
+         AuthEmail.sendConfirmationEmail({
+            email: user.email,
+            name: user.name,
+            token: token.token
+         });
+
+        
+         await Promise.allSettled([user.save(), token.save()])
+
+         res.send("Se envio un nuevo Token a tu email")
+      }catch(error){
+         res.status(500).json({error: "Hubo un error"})
+      }
+   };
+
+   // Reenvio de Token
+   static forgotPassword = async (req: Request, res: Response) => {
+
+      
+      try{
+         const { email } = req.body
+
+         // Usuario Existe 
+         const user = await User.findOne({email})
+         if(!user){
+            const error = new Error("El usuario no esta registrado")
+            return res.status(404).json({error: error.message})
+         }
+         
+         // Genera Token
+         const token = new Token();
+         token.token = generateToken();
+         token.user = user._id;
+         await token.save()
+         console.log(token.user)
+         // enviar email
+         AuthEmail.sendPasswordResetToken({
+            email: user.email,
+            name: user.name,
+            token: token.token
+         });
+
+        
+         //await Promise.allSettled([user.save(), token.save()])
+
+         res.send("Revisa tu email para instrucciones")
+      }catch(error){
+         res.status(500).json({error: "Hubo un error"})
+      }
+   };
 
 }

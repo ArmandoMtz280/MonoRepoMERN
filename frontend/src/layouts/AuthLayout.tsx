@@ -13,6 +13,7 @@ export default function AuthLayout(){
                 </div>
             </div>
           </div>
+          
           <ToastContainer pauseOnHover={false} pauseOnFocusLoss={false} />
         </>
     );
