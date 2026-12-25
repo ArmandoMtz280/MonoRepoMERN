@@ -190,4 +190,47 @@ export class AuthController{
       }
    };
 
+   static validateToken = async (req: Request, res: Response) => {
+      try{
+
+        const { token } = req.body; // se extrae token del request
+
+        const tokenExist = await Token.findOne({token}) // se busca id de token en BD
+        
+        if(!tokenExist){
+            const error = new Error("Token no valido") // Lanza error si no existe
+            return res.status(404).json({error: error.message})
+        }
+
+        res.send("Token Valido, Define tu nuevo password")    
+
+      }catch(error){
+          res.status(500).json({error: "Hubo un error"})
+      }
+   };
+
+   static updatePasswordWithToken = async (req: Request, res: Response) => {
+      try{
+
+        const { token } = req.params; // se extrae token de los parametros de la URL
+
+        const tokenExist = await Token.findOne({token}) // se busca id de token en BD
+        
+        if(!tokenExist){
+            const error = new Error("Token no valido") // Lanza error si no existe
+            return res.status(404).json({error: error.message})
+        }
+
+        const user = await User.findById(tokenExist.user); // Busca usuario por ID (Instania de User)
+              user.password = await hashPassword(req.body.password) // hash al password que viene del request body
+
+        await Promise.allSettled([user.save(), tokenExist.deleteOne()]) // Se guarda el usuario y se borra el token      
+
+        res.send("Se cambio password correctamente")    
+
+      }catch(error){
+          res.status(500).json({error: "Hubo un error"})
+      }
+   };
+
 }
