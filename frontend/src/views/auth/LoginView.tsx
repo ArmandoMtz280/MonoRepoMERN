@@ -1,7 +1,10 @@
 import { useForm } from "react-hook-form";
 import type { UserLoginForm } from "../../types/index"
 import ErrorMessage from "@/components/ErrorMessage";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { authenticateUser } from "@/api/AuthAPI";
+import { toast } from "react-toastify";
 
 export default function LoginView() {
 
@@ -11,13 +14,29 @@ export default function LoginView() {
   }
   const { register, handleSubmit, formState: { errors } } = useForm({ defaultValues: initialValues })
 
-  const handleLogin = (formData: UserLoginForm) => { }
+  const { mutate } = useMutation({
+     mutationFn: authenticateUser,
+     onError: (error) => {
+        toast.error(error.message)
+     },
+     onSuccess: (data) => {
+        toast.success(data)
+     }
+  })
+
+  const handleLogin = (formData: UserLoginForm) => mutate(formData)
 
   return (
     <>
+      <h1 className="text-5xl font-black text-white">Iniciar Sesion</h1>
+      <p className="text-2xl font-light text-white mt-5">
+        comienza a planear tus proyectos {''}
+        <span className=" text-fuchsia-500 font-bold">Iniciando sesion en este formulario</span>
+      </p>
+
       <form
         onSubmit={handleSubmit(handleLogin)}
-        className="space-y-8 p-10 bg-white"
+        className="space-y-8 p-10 bg-white mt-10"
         noValidate
       >
         <div className="flex flex-col gap-5">
@@ -72,6 +91,11 @@ export default function LoginView() {
            to={"/auth/register"}
            className="text-center text-gray-300 font-normal"
          >¿No tienes una Cuenta? Crea una</Link>
+
+         <Link
+           to={"/auth/forgot-password"}
+           className="text-center text-gray-300 font-normal"
+         >¿Olvidaste tu Password? Restablecer</Link>
       </nav>
     </>
   )

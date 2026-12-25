@@ -1,6 +1,7 @@
 import api from "@/lib/lib";
 import { isAxiosError } from "axios";
-import type { UserRegistrationForm } from "@/types";
+import type { ConfirmToken, UserRegistrationForm, RequestConfirmationCodeForm, UserLoginForm, ForgotPasswordForm} from "@/types";
+
 
 
 export async function createAccount(formData:UserRegistrationForm) {
@@ -13,4 +14,52 @@ export async function createAccount(formData:UserRegistrationForm) {
         throw new Error(error.response.data.error)
       }
     }
-}
+};
+
+export async function confirmAccount(formData:ConfirmToken) {
+    try{
+       const url = "/auth/confirm-account" // url
+       const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       return data;
+    }catch(error){
+      if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+};
+
+export async function requestConfirmationCode(formData:RequestConfirmationCodeForm) {
+    try{
+       const url = "/auth/request-code" // url
+       const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       return data;
+    }catch(error){
+      if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+};
+
+export async function authenticateUser(formData:UserLoginForm) {
+    try{
+       const url = "/auth/login" // url
+       const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       return data;
+    }catch(error){
+      if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+};
+
+export async function forgotPassword(formData:ForgotPasswordForm) {
+    try{
+       const url = "/auth/forgot-password" // url
+       const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       return data;
+    }catch(error){
+      if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+};

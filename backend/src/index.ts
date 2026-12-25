@@ -1,3 +1,5 @@
+
+
 import server from "./server";
 import colors from "colors";
 
@@ -6,4 +8,6 @@ const port = process.env.PORT || 4000;
 server.listen(port, () => { // Se inicializa el servidor
     console.log(colors.bgGreen.bold(`REST API Funcionando correstamente en puerto: ${port}`))
 });
+
+
 

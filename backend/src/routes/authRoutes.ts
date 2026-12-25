@@ -40,5 +40,19 @@ const router = Router(); // Router para Autenticacion
             AuthController.login
       );
 
+      router.post("/request-code", // reenvio de token,
+        body("email")
+            .isEmail().withMessage("Email no valido"), 
+            handleInputErrors,
+            AuthController.requestConfirmationCode
+      );
+
+      router.post("/forgot-password", // reenvio de token,
+        body("email")
+            .isEmail().withMessage("Email no valido"), 
+            handleInputErrors,
+            AuthController.forgotPassword
+      );
+
 
 export default router;

@@ -2,6 +2,7 @@ import { CorsOptions } from "cors"
 
 export const corsConfig: CorsOptions = {
     origin: function(origin, callback){
+        
         //console.log(process.argv)
         const whiteList = [process.env.FRONTEND_URL];
 

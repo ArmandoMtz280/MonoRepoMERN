@@ -17,11 +17,15 @@ dotenv.config() // para q tome las variables de entorno
 
 connectDB(); // Conexion DB
 
+
+
 const app = express(); // server
+   
       app.use(cors(corsConfig)) // permite la conexion con la confi de CORS
       app.use(morgan("dev")) // Loggin
       
       app.use(express.json()) // habilita lectura de json
+      
 
 // Routes
       app.use("/api/auth", authRoutes);
