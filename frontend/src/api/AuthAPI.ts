@@ -63,3 +63,15 @@ export async function forgotPassword(formData:ForgotPasswordForm) {
       }
     }
 };
+
+export async function validateToken(formData:ConfirmToken) {
+    try{
+       const url = "/auth/validate-token" // url
+       const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       return data;
+    }catch(error){
+      if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+};
