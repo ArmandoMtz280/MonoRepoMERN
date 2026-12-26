@@ -31,7 +31,11 @@ export class ProjectController {
    static getAllProjects = async (req: Request, res: Response) => {
 
       try{
-         const projects = await IProject.find({})
+         const projects = await IProject.find({
+            $or: [
+               {manager: {$in: req.user._id}}
+            ]
+         })
          res.json(projects)
       }catch(error){
          console.log(error)
@@ -44,11 +48,16 @@ export class ProjectController {
       const { id } = req.params;
             // console.log(id)
       try{
-         console.log('Enviando respuesta:', Date.now());
+      
          const project = await IProject.findById(id).populate("tasks") // Cruza la informacion de los modelos (trae la informacion de tasks)
          
          if(!project){
             const error = new Error("Proyecto no encontrado");
+            return res.status(404).json({error: error.message})
+         }
+
+         if(project.manager.toString() !== req.user._id.toString()){
+            const error = new Error("Accion no valida");
             return res.status(404).json({error: error.message})
          }
 
@@ -72,6 +81,12 @@ export class ProjectController {
             const error = new Error("Proyecto no Encontrado")
             return res.status(404).json({error: error.message})
          }
+
+         if(project.manager.toString() !== req.user._id.toString()){
+            const error = new Error("Solo el manager puede actualizar un proyecto");
+            return res.status(404).json({error: error.message})
+         }
+
 
          project.clientName = req.body.clientName
          project.projectName = req.body.projectName
@@ -98,6 +113,12 @@ export class ProjectController {
             const error = new Error("Proyecto no Encontrado")
             return res.status(400).json({error: error.message})
          }
+
+         if(project.manager.toString() !== req.user._id.toString()){
+            const error = new Error("Solo el manager puede eliminar un proyecto");
+            return res.status(404).json({error: error.message})
+         }
+
    
          await project.deleteOne();
          res.send("Proyecto Eliminado");

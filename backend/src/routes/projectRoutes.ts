@@ -9,12 +9,15 @@ import { authenticate } from "../middleware/auth";
 
 
 const router = Router();
+ 
+      // protege la ruta, requiere el token para poder acceder a ella
+      router.use(authenticate)
+      
 
       // Evita repetir un parametro en este caso la validacion del priojecto
       router.param("projectId", projectExists)// valida que el pryecto exita
 
-      router.post("/",
-            authenticate, // protege la ruta, requiere el token para poder acceder a ella
+      router.post("/", 
             body("projectName").notEmpty().withMessage("Nombre de Proyecto Obligatorio"), // Validacion con express
             body("clientName").notEmpty().withMessage("Nombre de Cliente Obligatorio"),
             body("description").notEmpty().withMessage("Descripcion Obligatoria"),
@@ -22,6 +25,7 @@ const router = Router();
             ProjectController.createProject);
 
       router.get("/", ProjectController.getAllProjects); // Devuelve los proyectos
+
       /**para router dinamico se agregan ":" */
       router.get("/:id",
             param("id").isMongoId().withMessage("ID no valido"),
