@@ -4,6 +4,7 @@ import { checkPassword, hashPassword } from "../routes/utils/auth";
 import Token from "../models/Token";
 import { generateToken } from "../routes/utils/token";
 import { AuthEmail } from "../emails/AuthEmail";
+import { generateJWT } from "../routes/utils/jwt";
 
 
 export class AuthController{
@@ -72,7 +73,7 @@ export class AuthController{
    // Login 
    static login = async (req: Request, res: Response) => {
       try{
-         console.log("hola")
+         
          const {email, password} = req.body;
          const user = await User.findOne({email}); // busca usuario por email
 
@@ -105,7 +106,8 @@ export class AuthController{
             return res.status(401).json({error: error.message})
          }
 
-         res.send("Autenticado......")
+         const token = generateJWT() // genera el token
+         res.send(token)
 
          console.log(user)
 
