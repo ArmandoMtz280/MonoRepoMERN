@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, PopulatedDoc, Types } from "mongoose";
 import { ITask } from "./Task";
+import { IUser } from "./User";
 
 
 /**Type para TS
@@ -9,7 +10,8 @@ export interface IProject extends Document {
    projectName: string;
    clientName: string;
    description: string;
-   tasks: PopulatedDoc<ITask & Document>[]
+   tasks: PopulatedDoc<ITask & Document>[];
+   manager: PopulatedDoc<IUser & Document> // Se agrega quien es el usuario que genera un proyecto
 };
 
 /**Schema para Mongoose */
@@ -34,7 +36,11 @@ const ProjectSchema: Schema = new Schema({
             type: Types.ObjectId,
             ref: "Task"
         }
-    ]
+    ],
+    manager: {
+        type: Types.ObjectId,
+        ref: "User"
+    }
 }, { timestamps: true });
 
   const Project = mongoose.model<IProject>("Project", ProjectSchema); // Se agrega modelo a la instancia de mongoose
