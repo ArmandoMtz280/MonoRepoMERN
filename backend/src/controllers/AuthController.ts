@@ -106,7 +106,7 @@ export class AuthController{
             return res.status(401).json({error: error.message})
          }
 
-         const token = generateJWT() // genera el token
+         const token = generateJWT({id: user._id}) // genera el token
          res.send(token)
 
          console.log(user)

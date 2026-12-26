@@ -5,6 +5,7 @@ import { handleInputErrors } from "../middleware/validation";
 import { TaskController } from "../controllers/TaskController";
 import { projectExists } from "../middleware/project";
 import { taskBelongsToProject, taskExists } from "../middleware/task";
+import { authenticate } from "../middleware/auth";
 
 
 const router = Router();
@@ -13,11 +14,13 @@ const router = Router();
       router.param("projectId", projectExists)// valida que el pryecto exita
 
       router.post("/",
+            authenticate, // protege la ruta, requiere el token para poder acceder a ella
             body("projectName").notEmpty().withMessage("Nombre de Proyecto Obligatorio"), // Validacion con express
             body("clientName").notEmpty().withMessage("Nombre de Cliente Obligatorio"),
             body("description").notEmpty().withMessage("Descripcion Obligatoria"),
             handleInputErrors,
             ProjectController.createProject);
+
       router.get("/", ProjectController.getAllProjects); // Devuelve los proyectos
       /**para router dinamico se agregan ":" */
       router.get("/:id",
