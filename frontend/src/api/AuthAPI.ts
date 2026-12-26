@@ -44,6 +44,8 @@ export async function authenticateUser(formData:UserLoginForm) {
     try{
        const url = "/auth/login" // url
        const { data } = await api.post<string>(url, formData); // peticion post, se pasa la url y la data que viene del formulario
+       localStorage.setItem("AUTH_TOKEN", data) // Se guarda en localStorage
+       //console.log(data)
        return data;
     }catch(error){
       if(isAxiosError(error) && error.response){
