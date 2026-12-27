@@ -21,6 +21,7 @@ export const createProject = async (formData: ProjectFormData) => {
 
 // Obtener todos los proyectos
 export const getAllProjects = async () => {
+
    try{
       const { data } = await api("/projects");
       const response = dashboardProjectSchema.safeParse(data)
