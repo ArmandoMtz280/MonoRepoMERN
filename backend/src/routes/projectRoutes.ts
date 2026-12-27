@@ -97,6 +97,10 @@ const router = Router();
             handleInputErrors,
             TeamMemberController.findMemberByEmail
       );
+      // Obtiene el team 
+      router.get("/:projectId/team",
+         TeamMemberController.getProjectTeam    
+      )
       // agrega colaborador por id
       router.post("/:projectId/team",
             body("id").isMongoId().withMessage("ID no valido"),

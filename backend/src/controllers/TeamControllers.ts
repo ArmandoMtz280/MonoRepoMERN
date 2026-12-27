@@ -1,5 +1,6 @@
 import { Request, Response } from "express"
 import User from "../models/User"
+import Project from "../models/Project";
 
 
 
@@ -20,6 +21,15 @@ export class TeamMemberController {
 
         res.json(user)
     };
+    
+    // Obtiene el team
+    static getProjectTeam = async (req: Request, res: Response ) => {
+        const project = await Project.findById(req.project._id).populate({
+            path: "team",
+            select: "id name email"
+        }); // se hace consulta para obtener el proyecto y revisar los colaboradores
+        res.json(project.team)
+    }
     
     // agrega colaborador por id
     static addMemberById = async (req: Request, res: Response ) => {
@@ -46,7 +56,7 @@ export class TeamMemberController {
         res.send("Usuario Agregado correctamente")
     };   
     
-     static removeMemberById = async (req: Request, res: Response ) => {
+    static removeMemberById = async (req: Request, res: Response ) => {
 
         const { id } = req.body
 
