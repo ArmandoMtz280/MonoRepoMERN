@@ -235,4 +235,9 @@ export class AuthController{
       }
    };
 
+   // User, cuando ya se inicio sesion
+   static user = async (req: Request, res: Response) => {
+       return res.json(req.user)
+   }
+
 }
