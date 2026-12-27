@@ -3,12 +3,20 @@ import { Popover, Transition } from '@headlessui/react'
 import { Bars3Icon } from '@heroicons/react/20/solid'
 import { Link } from 'react-router-dom'
 import type { User } from '@/types'
+import { useQueryClient } from '@tanstack/react-query'
 
 type NavMenuProps = {
   name: User["name"]
 }
 
 export default function NavMenu({name} : NavMenuProps) {
+ 
+  const queryClient = useQueryClient()
+
+  const logout = () => {
+    localStorage.removeItem("AUTH_TOKEN") // Borra el token en cache
+    queryClient.invalidateQueries({queryKey: ["user"]}) // inacalida el la info de user que viene del hook useAuth
+  }
 
   return (
     <Popover className="relative">
@@ -39,7 +47,7 @@ export default function NavMenu({name} : NavMenuProps) {
             <button
               className='block p-2 hover:text-purple-950'
               type='button'
-              onClick={() => { }}
+              onClick={logout}
             >
               Cerrar Sesión
             </button>
