@@ -88,13 +88,26 @@ const router = Router();
             body("status").notEmpty().withMessage("El Estado es Obligatorio"),
             handleInputErrors,
             TaskController.updateStatus,
-      )
+      );
 
       /** Rutas para teams */
+      // Busca colaborador por email
       router.post("/:projectId/team/find",
             body("email").isEmail().toLowerCase().withMessage("Email no valido"),
             handleInputErrors,
             TeamMemberController.findMemberByEmail
-      )
+      );
+      // agrega colaborador por id
+      router.post("/:projectId/team",
+            body("id").isMongoId().withMessage("ID no valido"),
+            handleInputErrors,
+            TeamMemberController.addMemberById
+      );
+      // elimina colaborador
+      router.delete("/:projectId/team",
+            body("id").isMongoId().withMessage("ID no valido"),
+            handleInputErrors,
+            TeamMemberController.removeMemberById
+      );
 
 export default router;
