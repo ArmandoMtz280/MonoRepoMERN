@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 import User from "../models/User"
-import { checkPassword, hashPassword } from "../routes/utils/auth";
+import { checkPassword, hashPassword } from "../utils/auth";
 import Token from "../models/Token";
-import { generateToken } from "../routes/utils/token";
+import { generateToken } from "../utils/token";
 import { AuthEmail } from "../emails/AuthEmail";
-import { generateJWT } from "../routes/utils/jwt";
+import { generateJWT } from "../utils/jwt";
 
 
 export class AuthController{

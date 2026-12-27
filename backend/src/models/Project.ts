@@ -12,6 +12,7 @@ export interface IProject extends Document {
    description: string;
    tasks: PopulatedDoc<ITask & Document>[];
    manager: PopulatedDoc<IUser & Document> // Se agrega quien es el usuario que genera un proyecto
+   team: PopulatedDoc<IUser & Document>[] // Equipo de colaboradores
 };
 
 /**Schema para Mongoose */
@@ -40,7 +41,14 @@ const ProjectSchema: Schema = new Schema({
     manager: {
         type: Types.ObjectId,
         ref: "User"
-    }
+    },
+    team: [
+        {
+            type: Types.ObjectId,
+            ref: "User"
+        }
+    ]
+
 }, { timestamps: true });
 
   const Project = mongoose.model<IProject>("Project", ProjectSchema); // Se agrega modelo a la instancia de mongoose
