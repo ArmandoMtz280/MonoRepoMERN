@@ -22,15 +22,8 @@ export const createProject = async (formData: ProjectFormData) => {
 // Obtener todos los proyectos
 export const getAllProjects = async () => {
 
-   const token = localStorage.getItem("AUTH_TOKEN")
-   console.log(token)
-
    try{
-      const { data } = await api("/projects", { // se pasa token en headers y config
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-      });
+      const { data } = await api("/projects");
       const response = dashboardProjectSchema.safeParse(data)
       if(response.success){
           return response.data
