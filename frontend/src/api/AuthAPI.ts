@@ -1,6 +1,6 @@
 import api from "@/lib/lib";
 import { isAxiosError } from "axios";
-import type { ConfirmToken, UserRegistrationForm, RequestConfirmationCodeForm, UserLoginForm, ForgotPasswordForm, NewPasswordForm} from "@/types";
+import { type ConfirmToken, type UserRegistrationForm, type RequestConfirmationCodeForm, type UserLoginForm, type ForgotPasswordForm, type NewPasswordForm, type User, userSchema} from "@/types";
 
 
 
@@ -89,3 +89,19 @@ export async function updatePasswordWithToken({formData, token}:{formData: NewPa
       }
     }
 };
+
+export async function getUser() {
+    try{
+       const { data } = await api<User>("/auth/user ");
+       const response = userSchema.safeParse(data)
+       // console.log(response)
+       if(response.success){
+          return response.data
+       }
+       return data
+    }catch(error){
+       if(isAxiosError(error) && error.response){
+        throw new Error(error.response.data.error)
+      }
+    }
+}
