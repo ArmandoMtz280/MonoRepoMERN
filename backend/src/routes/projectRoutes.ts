@@ -6,6 +6,7 @@ import { TaskController } from "../controllers/TaskController";
 import { projectExists } from "../middleware/project";
 import { taskBelongsToProject, taskExists } from "../middleware/task";
 import { authenticate } from "../middleware/auth";
+import { TeamMemberController } from "../controllers/TeamControllers";
 
 
 const router = Router();
@@ -87,6 +88,13 @@ const router = Router();
             body("status").notEmpty().withMessage("El Estado es Obligatorio"),
             handleInputErrors,
             TaskController.updateStatus,
+      )
+
+      /** Rutas para teams */
+      router.post("/:projectId/team/find",
+            body("email").isEmail().toLowerCase().withMessage("Email no valido"),
+            handleInputErrors,
+            TeamMemberController.findMemberByEmail
       )
 
 export default router;
