@@ -1,6 +1,6 @@
 import { getProjectByID } from "@/api/ProjectAPI";
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import  AddTaskModal  from "../../components/task/AddTaskModal"
 import TaskList from "@/components/task/TaskList";
 import EditTaskData from "@/components/task/EditTaskData";
@@ -50,6 +50,20 @@ export default function ProjectDetailsView () {
                         transition-colors"
             onClick={() => navigate("?newTask=true")}            
             >Agregar Tarea</button> 
+
+            <Link
+              to={"team"}
+               className="bg-fuchsia-600
+                        hover:bg-purple-700 
+                        px-10 py-3 
+                        text-white 
+                        text-xl 
+                        font-bold 
+                        cursor-pointer 
+                        transition-colors"
+              >
+              Colaboradores
+            </Link>
          </nav>
          <TaskList
            tasks={data.tasks} />
