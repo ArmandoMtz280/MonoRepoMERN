@@ -20,7 +20,21 @@ export async function findUserByEmail({projectId, formData} : {projectId: Projec
 export async function addUserToProject({projectId, id} : {projectId: Project["_id"], id: TeamMember["_id"]}) {
     try{
       const url = `/projects/${projectId}/team/`;
-      const {data} = await api.post(url, {id})
+      const {data} = await api.post<string>(url, {id})
+      console.log(data)
+      return data
+    }catch(error){
+        if(isAxiosError(error) && error.response){
+            throw new Error(error.response.data.error)
+        }
+    }
+};
+
+// Agrega a los usuarios por ID la funcion recibe id del proyecto y id de usuario que se va agreagar al team
+export async function removeUserFromProject({projectId, userId} : {projectId: Project["_id"], userId: TeamMember["_id"]}) {
+    try{
+      const url = `/projects/${projectId}/team/${userId}`;
+      const {data} = await api.delete<string>(url)
       console.log(data)
       return data
     }catch(error){

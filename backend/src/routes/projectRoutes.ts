@@ -108,8 +108,8 @@ const router = Router();
             TeamMemberController.addMemberById
       );
       // elimina colaborador
-      router.delete("/:projectId/team",
-            body("id").isMongoId().withMessage("ID no valido"),
+      router.delete("/:projectId/team/:userId",
+            param("userId").isMongoId().withMessage("ID no valido"),
             handleInputErrors,
             TeamMemberController.removeMemberById
       );
