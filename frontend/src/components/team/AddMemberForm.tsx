@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import ErrorMessage from "../ErrorMessage";
 import type { TeamMemberForm } from "@/types";
+import { findUserByEmail } from "@/api/TeamAPI";
 
 export default function AddMemberForm() {
     const initialValues: TeamMemberForm = {
@@ -13,10 +14,17 @@ export default function AddMemberForm() {
 
     const { register, handleSubmit, reset, formState: { errors } } = useForm({ defaultValues: initialValues })
 
-    const mutation = useMutation({})
+    /**Se usa mutation en vez de mutate por se obtendra un objeto ******* resusltado de una consulta */
+    const mutation = useMutation({
+        mutationFn: findUserByEmail,
+    })
 
-    const handleSearchUser = async () => {}
-
+    const handleSearchUser = async (formData: TeamMemberForm) => {
+        const data = { projectId, formData}
+        mutation.mutate(data)
+        console.log(mutation)
+    }
+        
     return (
         <>
 
@@ -55,6 +63,11 @@ export default function AddMemberForm() {
                     value='Buscar Usuario'
                 />
             </form>
+
+           <div className="mt-10">
+               {mutation.isPending && <p className="text-center">Cargando...</p>}
+               {mutation.isError && <p className="text-center">{mutation.error.message}</p>}
+           </div>
         </>
     )
 }
