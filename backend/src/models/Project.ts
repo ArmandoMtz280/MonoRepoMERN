@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document, PopulatedDoc, Types } from "mongoose";
+import mongoose, { Schema, Document, PopulatedDoc, Types, SchemaType } from "mongoose";
 import { ITask } from "./Task";
 import { IUser } from "./User";
 

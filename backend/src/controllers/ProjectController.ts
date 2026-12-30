@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import IProject from "../models/Project";
-import { populate } from "dotenv";
+import Project from "../models/Project";
+//import { populate } from "dotenv";
 
 
 /**
@@ -33,7 +34,8 @@ export class ProjectController {
       try{
          const projects = await IProject.find({
             $or: [
-               {manager: {$in: req.user._id}}
+               {manager: {$in: req.user._id}},  
+               {team: {$in: [req.user._id]}} // se agrega el proyecto al perfil del colaborador   
             ]
          })
          res.json(projects)
@@ -56,7 +58,7 @@ export class ProjectController {
             return res.status(404).json({error: error.message})
          }
 
-         if(project.manager.toString() !== req.user._id.toString()){
+         if(project.manager.toString() !== req.user._id.toString() && !project.team.includes(req.user._id)){ // Se agrega condicion se cumple en caso de q el usuario no perteneza a ese proyecto
             const error = new Error("Accion no valida");
             return res.status(404).json({error: error.message})
          }
