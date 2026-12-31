@@ -4,7 +4,7 @@ import { ProjectController } from "../controllers/ProjectController";
 import { handleInputErrors } from "../middleware/validation";
 import { TaskController } from "../controllers/TaskController";
 import { projectExists } from "../middleware/project";
-import { taskBelongsToProject, taskExists } from "../middleware/task";
+import { hasAuthorization, taskBelongsToProject, taskExists } from "../middleware/task";
 import { authenticate } from "../middleware/auth";
 import { TeamMemberController } from "../controllers/TeamControllers";
 
@@ -54,6 +54,7 @@ const router = Router();
 
       // Crea una Tarea
       router.post("/:projectId/tasks",
+            hasAuthorization,
             body("name").notEmpty().withMessage("El nombre de la tare es obligatorio"),
             body("description").notEmpty().withMessage("La descripcion es obligatoria"),
             handleInputErrors,
@@ -70,6 +71,7 @@ const router = Router();
       );
       // Actualiza una tarea
       router.put("/:projectId/tasks/:taskId",
+            hasAuthorization, // valida q el usuario se el manager para poder editar tareas
             param("taskId").isMongoId().withMessage("ID no valido"), // valida el Id 
             body("name").notEmpty().withMessage("El nombre de la tarea es Obligatorio"),
             body("description").notEmpty().withMessage("La descripcion de la tarea es obligatoria"),
@@ -78,6 +80,7 @@ const router = Router();
       );
       // Borra una tarea
       router.delete("/:projectId/tasks/:taskId",
+            hasAuthorization, // valida q el usuario sea el manager para poder eliminar proyecto
             param("taskId").isMongoId().withMessage("ID no valido"),
             TaskController.deleteTask,
       );
