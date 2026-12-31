@@ -5,10 +5,14 @@ import  AddTaskModal  from "../../components/task/AddTaskModal"
 import TaskList from "@/components/task/TaskList";
 import EditTaskData from "@/components/task/EditTaskData";
 import TaskModalDetails from "@/components/task/TaskModalDetails";
+import { useAuth } from "@/hooks/useAuth";
+import { isManger } from "@/utils/policies";
 
 
 export default function ProjectDetailsView () {
 
+
+   const { data: user, isLoading: authLoading } = useAuth();
    const navigate = useNavigate();
    const params = useParams(); // hook useParams() para obtener los parametros de la URL
    const projectId = params.projectId!;
@@ -31,16 +35,17 @@ export default function ProjectDetailsView () {
 
    
 
-   if(isLoading) return "Cargando..."
+   if(isLoading && authLoading) return "Cargando..."
    if(isError) return <Navigate to="/404" />
-   if(data) return (
+   if(data && user) return (
       <>
          <h1 className="text-5xl font-black">{data.projectName}</h1>
          <p className="text-2xl font-light text-gray-500 mt-5">{data.description}</p>
-         <nav className="my-5 flex gap-3">
-            <button 
-              type="button" 
-              className="bg-purple-400
+         {isManger(data.manager, user._id) && (
+            <nav className="my-5 flex gap-3">
+               <button
+                  type="button"
+                  className="bg-purple-400
                         hover:bg-purple-500 
                         px-10 py-3 
                         text-white 
@@ -48,12 +53,12 @@ export default function ProjectDetailsView () {
                         font-bold 
                         cursor-pointer 
                         transition-colors"
-            onClick={() => navigate("?newTask=true")}            
-            >Agregar Tarea</button> 
+                  onClick={() => navigate("?newTask=true")}
+               >Agregar Tarea</button>
 
-            <Link
-              to={"team"}
-               className="bg-fuchsia-600
+               <Link
+                  to={"team"}
+                  className="bg-fuchsia-600
                         hover:bg-purple-700 
                         px-10 py-3 
                         text-white 
@@ -61,10 +66,12 @@ export default function ProjectDetailsView () {
                         font-bold 
                         cursor-pointer 
                         transition-colors"
-              >
-              Colaboradores
-            </Link>
-         </nav>
+               >
+                  Colaboradores
+               </Link>
+            </nav>
+         )}
+         
          <TaskList
            tasks={data.tasks} />
          <AddTaskModal />
