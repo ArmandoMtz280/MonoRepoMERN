@@ -7,6 +7,7 @@ import EditTaskData from "@/components/task/EditTaskData";
 import TaskModalDetails from "@/components/task/TaskModalDetails";
 import { useAuth } from "@/hooks/useAuth";
 import { isManger } from "@/utils/policies";
+import { useMemo } from "react";
 
 
 export default function ProjectDetailsView () {
@@ -33,7 +34,8 @@ export default function ProjectDetailsView () {
       retry: false, /** */
    });      
 
-   
+   const canEdith = useMemo(() => data?.manager === user?._id , [data, user]);
+         console.log(canEdith)
 
    if(isLoading && authLoading) return "Cargando..."
    if(isError) return <Navigate to="/404" />
@@ -73,7 +75,9 @@ export default function ProjectDetailsView () {
          )}
          
          <TaskList
-           tasks={data.tasks} />
+           tasks={data.tasks}
+           canEdith={canEdith}
+         />
          <AddTaskModal />
          <EditTaskData />
          <TaskModalDetails />
